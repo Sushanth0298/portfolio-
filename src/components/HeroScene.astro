@@ -1,0 +1,290 @@
+---
+// Client-side three.js scene. No props: it is a decorative hero element.
+---
+
+<div class="scene-wrap" aria-hidden="true">
+  <div id="galaxy-scene" class="scene-canvas"></div>
+  <div class="scene-fade"></div>
+</div>
+
+<script>
+  const host = document.getElementById('galaxy-scene');
+
+  async function initScene() {
+    if (!host) return;
+
+    try {
+      const {
+        AdditiveBlending,
+        AmbientLight,
+        BufferAttribute,
+        BufferGeometry,
+        CanvasTexture,
+        Color,
+        Group,
+        Line,
+        LineDashedMaterial,
+        Mesh,
+        MeshBasicMaterial,
+        MeshStandardMaterial,
+        PerspectiveCamera,
+        PointLight,
+        Points,
+        PointsMaterial,
+        QuadraticBezierCurve3,
+        Scene,
+        SphereGeometry,
+        Sprite,
+        SpriteMaterial,
+        TorusGeometry,
+        Vector3,
+        WebGLRenderer,
+      } = await import('three');
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = host.clientWidth || 640;
+      let height = host.clientHeight || 520;
+
+      const scene = new Scene();
+      const camera = new PerspectiveCamera(42, width / height, 0.1, 120);
+      camera.position.set(0, 0.4, 13);
+
+      const renderer = new WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(width, height);
+      renderer.setClearColor(0x000000, 0);
+      host.appendChild(renderer.domElement);
+
+      const ice = new Color('#6FE3D0');
+      const violet = new Color('#8B7BD8');
+      const ember = new Color('#F2B36B');
+
+      scene.add(new AmbientLight(0xffffff, 1.1));
+      const keyLight = new PointLight(0x6fe3d0, 18, 30);
+      keyLight.position.set(4, 3, 6);
+      scene.add(keyLight);
+      const warmLight = new PointLight(0xf2b36b, 10, 30);
+      warmLight.position.set(-5, -2, 4);
+      scene.add(warmLight);
+
+      function makeGalaxy() {
+        const count = width < 640 ? 1500 : 3200;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+
+        for (let i = 0; i < count; i++) {
+          const radius = Math.pow(Math.random(), 0.62) * 5.4;
+          const arm = i % 3;
+          const angle = arm * ((Math.PI * 2) / 3) + radius * 0.62 + (Math.random() - 0.5) * 0.55;
+          const scatter = Math.pow(Math.random(), 2) * 0.7;
+
+          positions[i * 3] = Math.cos(angle) * radius + (Math.random() - 0.5) * scatter;
+          positions[i * 3 + 1] = (Math.random() - 0.5) * (0.9 - radius * 0.09);
+          positions[i * 3 + 2] = Math.sin(angle) * radius + (Math.random() - 0.5) * scatter;
+
+          const color = radius < 2
+            ? ice.clone().lerp(violet, radius / 2)
+            : violet.clone().lerp(ember, (radius - 2) / 3.4);
+          colors[i * 3] = color.r;
+          colors[i * 3 + 1] = color.g;
+          colors[i * 3 + 2] = color.b;
+        }
+
+        const geometry = new BufferGeometry();
+        geometry.setAttribute('position', new BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new BufferAttribute(colors, 3));
+
+        const material = new PointsMaterial({
+          size: width < 640 ? 0.055 : 0.042,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false,
+          blending: AdditiveBlending,
+          sizeAttenuation: true,
+        });
+
+        return new Points(geometry, material);
+      }
+
+      const galaxy = makeGalaxy();
+      galaxy.rotation.set(0.32, 0, 0.12);
+      galaxy.position.set(1.5, 0.3, -1.2);
+      scene.add(galaxy);
+
+      const starGeometry = new BufferGeometry();
+      const starPositions = new Float32Array(420 * 3);
+      for (let i = 0; i < 420; i++) {
+        starPositions[i * 3] = (Math.random() - 0.5) * 34;
+        starPositions[i * 3 + 1] = (Math.random() - 0.5) * 22;
+        starPositions[i * 3 + 2] = -8 - Math.random() * 16;
+      }
+      starGeometry.setAttribute('position', new BufferAttribute(starPositions, 3));
+      scene.add(new Points(
+        starGeometry,
+        new PointsMaterial({ color: '#A9BCD2', size: 0.03, transparent: true, opacity: 0.4, depthWrite: false })
+      ));
+
+      function glowTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+          gradient.addColorStop(0, 'rgba(111,227,208,0.55)');
+          gradient.addColorStop(0.35, 'rgba(111,227,208,0.16)');
+          gradient.addColorStop(1, 'rgba(111,227,208,0)');
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, 128, 128);
+        }
+        return new CanvasTexture(canvas);
+      }
+
+      const earth = new Group();
+      earth.position.set(-3.1, -0.25, 1.6);
+      scene.add(earth);
+
+      const globe = new Mesh(
+        new SphereGeometry(1.08, 48, 48),
+        new MeshStandardMaterial({
+          color: '#12395C',
+          emissive: '#08243B',
+          roughness: 0.78,
+          metalness: 0.06,
+        })
+      );
+      earth.add(globe);
+
+      const meridian = new Mesh(
+        new SphereGeometry(1.095, 24, 18),
+        new MeshBasicMaterial({
+          color: '#6FE3D0',
+          wireframe: true,
+          transparent: true,
+          opacity: 0.13,
+          depthWrite: false,
+        })
+      );
+      earth.add(meridian);
+
+      const orbitRing = new Mesh(
+        new TorusGeometry(1.55, 0.006, 6, 120),
+        new MeshBasicMaterial({ color: '#F2B36B', transparent: true, opacity: 0.5 })
+      );
+      orbitRing.rotation.set(1.15, 0.25, 0.2);
+      earth.add(orbitRing);
+
+      const glow = new Sprite(new SpriteMaterial({
+        map: glowTexture(),
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }));
+      glow.scale.set(4.4, 4.4, 1);
+      earth.add(glow);
+
+      const nodePositions = [
+        new Vector3(-1.2, 2.6, 0.4),
+        new Vector3(0.8, 3.1, -1.2),
+        new Vector3(2.6, 2.0, 0.6),
+        new Vector3(3.8, 0.2, -0.8),
+        new Vector3(2.2, -2.2, 0.9),
+        new Vector3(-0.6, -2.8, -0.4),
+        new Vector3(-2.0, -1.4, 1.2),
+      ];
+
+      const curves: InstanceType<typeof QuadraticBezierCurve3>[] = [];
+      const travelers: InstanceType<typeof Mesh>[] = [];
+
+      nodePositions.forEach((position, index) => {
+        const node = new Mesh(
+          new SphereGeometry(0.055, 12, 12),
+          new MeshBasicMaterial({ color: index % 2 === 0 ? '#6FE3D0' : '#F2B36B' })
+        );
+        node.position.copy(position);
+        scene.add(node);
+
+        const midpoint = position.clone().lerp(earth.position, 0.5);
+        midpoint.y += 1.1 + (index % 3) * 0.25;
+        const curve = new QuadraticBezierCurve3(position, midpoint, earth.position);
+        const line = new Line(
+          new BufferGeometry().setFromPoints(curve.getPoints(40)),
+          new LineDashedMaterial({
+            color: '#6FE3D0',
+            dashSize: 0.16,
+            gapSize: 0.1,
+            transparent: true,
+            opacity: 0.42,
+          })
+        );
+        line.computeLineDistances();
+        scene.add(line);
+        curves.push(curve);
+
+        const traveler = new Mesh(
+          new SphereGeometry(0.03, 8, 8),
+          new MeshBasicMaterial({ color: '#F2B36B' })
+        );
+        scene.add(traveler);
+        travelers.push(traveler);
+      });
+
+      let pointerX = 0;
+      let pointerY = 0;
+      if (!reduceMotion) {
+        window.addEventListener('pointermove', (event: PointerEvent) => {
+          pointerX = (event.clientX / window.innerWidth - 0.5) * 0.7;
+          pointerY = (event.clientY / window.innerHeight - 0.5) * 0.5;
+        });
+      }
+
+      const startTime = performance.now();
+
+      function frame() {
+        const elapsed = (performance.now() - startTime) / 1000;
+        galaxy.rotation.y += 0.0007;
+        globe.rotation.y += 0.0015;
+        meridian.rotation.y -= 0.0009;
+
+        travelers.forEach((traveler, index) => {
+          const t = (elapsed * 0.12 + index / travelers.length) % 1;
+          traveler.position.copy(curves[index].getPoint(t));
+        });
+
+        camera.position.x += (pointerX - camera.position.x) * 0.03;
+        camera.position.y += (0.4 - pointerY - camera.position.y) * 0.03;
+        camera.lookAt(0, 0, 0);
+
+        renderer.render(scene, camera);
+        if (!reduceMotion) requestAnimationFrame(frame);
+      }
+
+      frame();
+      host.parentElement?.classList.add('is-ready');
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(() => {
+          width = host.clientWidth || width;
+          height = host.clientHeight || height;
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+          renderer.setSize(width, height);
+          renderer.render(scene, camera);
+        });
+        observer.observe(host);
+      }
+    } catch {
+      host.classList.add('scene-unavailable');
+      host.parentElement?.classList.add('is-ready');
+    }
+  }
+
+  if (host) {
+    window.setTimeout(() => void initScene(), 50);
+  }
+</script>

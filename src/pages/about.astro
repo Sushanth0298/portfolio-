@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+const timeline = (await getCollection('timeline'))
+  .sort((a, b) => a.data.order - b.data.order);
+const reviews = (await getCollection('reviews'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={`About — ${site.name}`} description="My path from Java backend engineer to professor, and how I teach.">
+  <section class="page-intro">
+    <div class="container">
+      <p class="hero-eyebrow">About</p>
+      <h1>The story so far</h1>
+      <p class="hero-lead">
+        Engineer first, professor now. I like systems that are simple enough to explain and
+        sturdy enough to trust.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Journey" title="Where I've been" />
+      <div class="section-content">
+        <div class="timeline">
+          {timeline.map((entry) => (
+            <article class="timeline-item">
+              <p class="timeline-date">{entry.data.start} — {entry.data.end}</p>
+              <div class="timeline-content">
+                <h3 class="timeline-role">{entry.data.role}</h3>
+                <p class="timeline-org">{entry.data.organization}</p>
+                <p class="timeline-summary">{entry.data.summary}</p>
+                {entry.data.highlights.length > 0 && (
+                  <ul class="timeline-highlights">
+                    {entry.data.highlights.map((point) => <li>{point}</li>)}
+                  </ul>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container">
+      <SectionHeading
+        eyebrow="Teaching"
+        title="How I teach"
+        subtitle="I start from the problem, then build the abstraction. Students write code from the first session, and every concept has a system it belongs to."
+      />
+      <div class="section-content">
+        <div class="teach-grid">
+          <div class="teach-item">
+            <span class="card-kicker">Classroom</span>
+            <h3>Core Java & OOP</h3>
+            <p>Classes, inheritance, polymorphism, abstraction, and encapsulation — taught through working examples.</p>
+          </div>
+          <div class="teach-item">
+            <span class="card-kicker">Design</span>
+            <h3>SOLID & Patterns</h3>
+            <p>Design patterns and SOLID principles shown through code that gets refactored, not just described.</p>
+          </div>
+          <div class="teach-item">
+            <span class="card-kicker">Systems</span>
+            <h3>Advanced CN</h3>
+            <p>Computer networks from sockets and subnetting to routing, DNS, CDNs, and latency budgets.</p>
+          </div>
+          <div class="teach-item">
+            <span class="card-kicker">Practice</span>
+            <h3>Capstones & Hackathons</h3>
+            <p>Multi-floor Parking Lot LLD capstone and hackathon mentoring with 100+ participants.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading
+        eyebrow="Community"
+        title="Student voices"
+        subtitle="Notes and posts from the people I teach. This space grows as they share."
+      />
+      <div class="section-content">
+        <div class="review-grid">
+          {reviews.map((entry) => (
+            <blockquote class:list={['review', { 'review--placeholder': entry.data.placeholder }]}>
+              <p>“{entry.data.quote}”</p>
+              <footer class="review-by">
+                <span>{entry.data.author}</span>
+                <span>{entry.data.context}</span>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

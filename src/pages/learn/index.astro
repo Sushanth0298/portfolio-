@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ConceptCard from '../../components/ConceptCard.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../data/site';
+
+const concepts = (await getCollection('concepts', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={`Learn — ${site.name}`} description="System design, design patterns, and Java deep dives.">
+  <section class="page-intro">
+    <div class="container">
+      <p class="hero-eyebrow">Learning portal</p>
+      <h1>Understand the system, then write the code</h1>
+      <p class="hero-lead">
+        Short, reusable articles on design patterns, networks, and Java. Every topic is written around
+        a real problem with a diagram, code, and takeaways.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Tracks" title="Choose a path" />
+      <div class="section-content">
+        <div class="track-grid">
+          {site.tracks.map((track) => {
+            const count = concepts.filter((c) => c.data.track === track.id).length;
+            return (
+              <a class="track-card" href={`/learn/${track.id}/`}>
+                <span class="card-kicker">Track</span>
+                <h3>{track.title}</h3>
+                <p>{track.description}</p>
+                <span class="count">{count} {count === 1 ? 'article' : 'articles'}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="container">
+      <SectionHeading eyebrow="Library" title="All articles" subtitle={`${concepts.length} published so far`} />
+      <div class="section-content">
+        <div class="index-list">
+          {concepts.map((entry) => (
+            <ConceptCard
+              title={entry.data.title}
+              description={entry.data.description}
+              href={`/learn/concepts/${entry.id}/`}
+              track={entry.data.track}
+              tags={entry.data.tags}
+              difficulty={entry.data.difficulty}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

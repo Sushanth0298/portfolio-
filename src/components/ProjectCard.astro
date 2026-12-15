@@ -1,0 +1,32 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href?: string;
+  year?: string;
+  category?: string;
+  tags?: string[];
+}
+
+const { title, description, href, year, category, tags = [] } = Astro.props;
+const Wrapper = href ? 'a' : 'div';
+---
+
+<Wrapper class="index-row" {...(href ? { href } : {})}>
+  <div class="index-meta">
+    <strong>{category}</strong>
+    {year}
+  </div>
+  <div>
+    <h3 class="index-title">{title}</h3>
+    <p class="index-desc">{description}</p>
+  </div>
+  <div class="index-side">
+    {tags.length > 0 && (
+      <ul class="tag-list">
+        {tags.slice(0, 5).map((tag) => <li class="tag">{tag}</li>)}
+      </ul>
+    )}
+    {href && <span class="index-action">View project</span>}
+  </div>
+</Wrapper>

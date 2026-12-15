@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const concepts = await getCollection('concepts', ({ data }) => !data.draft);
+  return concepts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'concepts'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, track, tags, difficulty } = entry.data;
+
+const related = (await getCollection('concepts', ({ data }) => !data.draft))
+  .filter((other) => other.id !== entry.id)
+  .filter((other) => other.data.track === track || other.data.tags.some((tag) => tags.includes(tag)))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const trackLabel = track.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+---
+
+<BaseLayout title={`${title} — Learn`} description={description}>
+  <article class="container">
+    <header class="article-header">
+      <p class="hero-eyebrow">{trackLabel}</p>
+      <h1>{title}</h1>
+      <p class="hero-lead">{description}</p>
+      <div class="article-meta">
+        <span class="tag">{difficulty}</span>
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    </header>
+
+    <div class="article-layout">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside class="article-sidebar">
+        {headings.filter((h) => h.depth === 2).length > 0 && (
+          <>
+            <h2>On this page</h2>
+            <ul>
+              {headings.filter((h) => h.depth === 2).map((heading) => (
+                <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+              ))}
+            </ul>
+          </>
+        )}
+        {related.length > 0 && (
+          <>
+            <h2>Related</h2>
+            <ul class="related-list">
+              {related.map((item) => (
+                <li><a href={`/learn/concepts/${item.id}/`}>{item.data.title}</a></li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p><a href={`/learn/${track}/`}>All learning tracks</a></p>
+      </aside>
+    </div>
+  </article>
+
+  <script is:inline type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+
+    document.querySelectorAll('pre[data-language="mermaid"]').forEach((pre) => {
+      const diagram = document.createElement('div');
+      diagram.className = 'mermaid';
+      diagram.textContent = pre.textContent;
+      pre.replaceWith(diagram);
+    });
+
+    await mermaid.run({ querySelector: '.mermaid' });
+  </script>
+</BaseLayout>

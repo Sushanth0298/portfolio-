@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ConceptCard from '../../components/ConceptCard.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  return site.tracks.map((track) => ({ params: { track: track.id }, props: { track } }));
+}
+
+interface Props {
+  track: (typeof site.tracks)[number];
+}
+
+const { track } = Astro.props;
+const concepts = (await getCollection('concepts', ({ data }) => !data.draft && data.track === track.id))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={`${track.title} — Learn`} description={track.description}>
+  <section class="page-intro">
+    <div class="container">
+      <p class="hero-eyebrow">Learning track</p>
+      <h1>{track.title}</h1>
+      <p class="hero-lead">{track.description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Articles" title="In this track" subtitle={`${concepts.length} ${concepts.length === 1 ? 'article' : 'articles'}`} />
+      <div class="section-content">
+        <div class="index-list">
+          {concepts.map((entry) => (
+            <ConceptCard
+              title={entry.data.title}
+              description={entry.data.description}
+              href={`/learn/concepts/${entry.id}/`}
+              track={entry.data.track}
+              tags={entry.data.tags}
+              difficulty={entry.data.difficulty}
+            />
+          ))}
+        </div>
+        <p class="article-back"><a class="btn btn-ghost" href="/learn/">All learning tracks</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

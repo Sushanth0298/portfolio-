@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, year, category, tech, tags, highlights, repo, link } = entry.data;
+---
+
+<BaseLayout title={`${title} — Projects`} description={description}>
+  <article class="container">
+    <header class="article-header">
+      <p class="hero-eyebrow">{category}</p>
+      <h1>{title}</h1>
+      <p class="hero-lead">{description}</p>
+      <div class="article-meta">
+        <span class="tag">{year}</span>
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    </header>
+
+    <div class="article-layout">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside class="article-sidebar">
+        {tech.length > 0 && (
+          <>
+            <h2>Tech</h2>
+            <ul class="related-list">
+              {tech.map((item) => <li>{item}</li>)}
+            </ul>
+          </>
+        )}
+        {highlights.length > 0 && (
+          <>
+            <h2>Highlights</h2>
+            <ul class="related-list">
+              {highlights.map((item) => <li>{item}</li>)}
+            </ul>
+          </>
+        )}
+        {(repo || link) && (
+          <div class="project-links">
+            {repo && <a class="btn btn-ghost" href={repo} rel="noopener noreferrer" target="_blank">Source on GitHub</a>}
+            {link && <a class="btn btn-ghost" href={link} rel="noopener noreferrer" target="_blank">Open project</a>}
+          </div>
+        )}
+      </aside>
+    </div>
+
+    <p class="article-back"><a class="btn btn-ghost" href="/projects/">All projects</a></p>
+  </article>
+</BaseLayout>

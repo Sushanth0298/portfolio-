@@ -1,0 +1,38 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  track: string;
+  tags?: string[];
+  difficulty?: string;
+}
+
+const { title, description, href, track, tags = [], difficulty } = Astro.props;
+
+function trackLabel(value: string) {
+  return value
+    .split('-')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(' ');
+}
+---
+
+<a class="index-row" href={href}>
+  <div class="index-meta">
+    <strong>{trackLabel(track)}</strong>
+    {difficulty}
+  </div>
+  <div>
+    <h3 class="index-title">{title}</h3>
+    <p class="index-desc">{description}</p>
+  </div>
+  <div class="index-side">
+    {tags.length > 0 && (
+      <ul class="tag-list">
+        {tags.slice(0, 4).map((tag) => <li class="tag">{tag}</li>)}
+      </ul>
+    )}
+    <span class="index-action">Read article</span>
+  </div>
+</a>

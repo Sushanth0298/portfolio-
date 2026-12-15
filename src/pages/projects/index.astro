@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../data/site';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={`Projects — ${site.name}`} description="Production backends, low-level designs, and teaching projects.">
+  <section class="page-intro">
+    <div class="container">
+      <p class="hero-eyebrow">Projects</p>
+      <h1>Built, shipped, taught</h1>
+      <p class="hero-lead">
+        A mix of production systems, learning projects, and course material. Each one links back to
+        the ideas behind it.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Archive" title="All projects" subtitle={`${projects.length} entries`} />
+      <div class="section-content">
+        <div class="index-list">
+          {projects.map((entry) => (
+            <ProjectCard
+              title={entry.data.title}
+              description={entry.data.description}
+              href={`/projects/${entry.id}/`}
+              year={entry.data.year}
+              category={entry.data.category}
+              tags={entry.data.tags}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
