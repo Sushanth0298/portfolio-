@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { withBase } from '../../../utils/base';
 
 export async function getStaticPaths() {
   const concepts = await getCollection('concepts', ({ data }) => !data.draft);
@@ -59,12 +60,12 @@ const trackLabel = track.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).
             <h2>Related</h2>
             <ul class="related-list">
               {related.map((item) => (
-                <li><a href={`/learn/concepts/${item.id}/`}>{item.data.title}</a></li>
+                <li><a href={withBase(`/learn/concepts/${item.id}/`)}>{item.data.title}</a></li>
               ))}
             </ul>
           </>
         )}
-        <p><a href={`/learn/${track}/`}>All learning tracks</a></p>
+        <p><a href={withBase(`/learn/${track}/`)}>All learning tracks</a></p>
       </aside>
     </div>
   </article>

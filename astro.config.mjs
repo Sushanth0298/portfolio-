@@ -3,7 +3,8 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://sushanth0298.github.io/portfolio-/',
+  base: '/portfolio-',
   title: 'Sushanth Suresh — Professor',
   integrations: [mdx(), sitemap()],
   // three.js is deliberately loaded as one deferred hero chunk.

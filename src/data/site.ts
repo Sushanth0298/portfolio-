@@ -1,3 +1,5 @@
+import { withBase } from '../utils/base';
+
 export const site = {
   name: 'Sushanth Suresh',
   title: 'Professor',
@@ -31,8 +33,10 @@ export const site = {
 };
 
 export const nav = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about/' },
-  { label: 'Projects', href: '/projects/' },
-  { label: 'Learn', href: '/learn/' },
+  { label: 'Island', href: withBase('/') },
+  { label: 'Overview', href: withBase('/classic/') },
+  { label: 'About', href: withBase('/about/') },
+  { label: 'Projects', href: withBase('/projects/') },
+  { label: 'Learn', href: withBase('/learn/') },
+  { label: 'Videos', href: withBase('/learn/videos/') },
 ];

@@ -56,4 +56,20 @@ const reviews = defineCollection({
   }),
 });
 
-export const collections = { concepts, projects, timeline, reviews };
+// Course videos shown in the island's Video Theatre and on /learn/videos/.
+// Leave `youtube` out to show the video as "Coming soon".
+const videos = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/videos' }),
+  schema: z.object({
+    title: z.string(),
+    youtube: z.string().optional(),
+    track: z.string(),
+    course: z.string().optional(),
+    notes: z.string().optional(),
+    duration: z.string().optional(),
+    order: z.number().default(0),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { concepts, projects, timeline, reviews, videos };

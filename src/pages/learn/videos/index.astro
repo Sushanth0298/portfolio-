@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../../data/site';
+import { withBase } from '../../../utils/base';
+
+const videos = (await getCollection('videos', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const concepts = await getCollection('concepts');
+const hasNotes = (slug?: string) => !!slug && concepts.some((c) => c.id === slug);
+const known = new Set(site.tracks.map((t) => t.id));
+const tracks = [
+  ...site.tracks.map((t) => ({ id: t.id, title: t.title, description: t.description })),
+  ...[...new Set(videos.map((v) => v.data.track))].filter((id) => !known.has(id)).map((id) => ({ id, title: id, description: '' })),
+];
+---
+
+<BaseLayout title={`Videos — ${site.name}`} description="Course videos on design patterns, system design and Java.">
+  <section class="page-intro">
+    <div class="container">
+      <p class="hero-eyebrow">Video theatre</p>
+      <h1>Course videos</h1>
+      <p class="hero-lead">
+        Short videos for each course, grouped by track. You can also watch them in the
+        Video Theatre on <a href={withBase('/')}>Professor's Island</a>.
+      </p>
+    </div>
+  </section>
+
+  {tracks.map((track) => {
+    const list = videos.filter((v) => v.data.track === track.id);
+    return (
+      <section class="section">
+        <div class="container">
+          <SectionHeading eyebrow="Track" title={track.title} subtitle={track.description} />
+          <div class="section-content">
+            {list.length === 0 ? (
+              <p class="video-empty">No videos in this track yet.</p>
+            ) : (
+              <div class="video-grid">
+                {list.map((v) => (
+                  <article class="video-card">
+                    {v.data.youtube ? (
+                      <div class="video-frame">
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${v.data.youtube}?rel=0`}
+                          title={v.data.title}
+                          loading="lazy"
+                          allow="encrypted-media; picture-in-picture"
+                          allowfullscreen
+                        ></iframe>
+                      </div>
+                    ) : (
+                      <div class="video-frame video-soon"><span>Coming soon</span></div>
+                    )}
+                    <h3>{v.data.title}</h3>
+                    <p>
+                      {v.data.course ?? track.title}
+                      {v.data.duration && <> · {v.data.duration}</>}
+                      {hasNotes(v.data.notes) && <> · <a href={withBase(`/learn/concepts/${v.data.notes}/`)}>Read the notes</a></>}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</BaseLayout>
+
+<style>
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.25rem; }
+  .video-card h3 { margin: .75rem 0 .25rem; font-size: 1.1rem; }
+  .video-card p, .video-empty { margin: 0; opacity: .8; }
+  .video-frame { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0b1626; }
+  .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .video-soon { display: grid; place-items: center; border: 1px dashed currentColor; background: transparent; opacity: .7; }
+</style>

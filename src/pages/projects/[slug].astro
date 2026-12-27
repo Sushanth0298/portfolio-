@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { withBase } from '../../utils/base';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -61,6 +62,6 @@ const { title, description, year, category, tech, tags, highlights, repo, link }
       </aside>
     </div>
 
-    <p class="article-back"><a class="btn btn-ghost" href="/projects/">All projects</a></p>
+    <p class="article-back"><a class="btn btn-ghost" href={withBase('/projects/')}>All projects</a></p>
   </article>
 </BaseLayout>

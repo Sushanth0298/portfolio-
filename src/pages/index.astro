@@ -1,118 +1,99 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroScene from '../components/HeroScene.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import ConceptCard from '../components/ConceptCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+// Home: Professor's Island, a walkable 3D world built from the same Markdown content
+// as the rest of the site. The classic home page lives at /classic/.
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/fredoka/700.css';
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '../styles/island.css';
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
+import { withBase } from '../utils/base';
 
-const concepts = (await getCollection('concepts', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.order - b.data.order);
-const projects = (await getCollection('projects', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.order - b.data.order);
+const byOrder = (a: { data: { order: number } }, b: { data: { order: number } }) => a.data.order - b.data.order;
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(byOrder);
+const concepts = (await getCollection('concepts', ({ data }) => !data.draft)).sort(byOrder);
+const timeline = (await getCollection('timeline')).sort(byOrder);
+const reviews = (await getCollection('reviews')).sort(byOrder);
+const videos = (await getCollection('videos', ({ data }) => !data.draft)).sort(byOrder);
+
+const islandData = {
+  site: { name: site.name, role: site.title, tagline: site.tagline, intro: site.intro, location: site.location, stats: site.stats },
+  tracks: site.tracks.map(({ id, title }) => ({ id, title })),
+  projects: projects.map(({ id, data }) => ({ slug: id, title: data.title, description: data.description, year: data.year, category: data.category, tech: data.tech, highlights: data.highlights, repo: data.repo, link: data.link, featured: data.featured })),
+  concepts: concepts.map(({ id, data }) => ({ slug: id, title: data.title, description: data.description, track: data.track, difficulty: data.difficulty })),
+  timeline: timeline.map(({ data }) => ({ role: data.role, organization: data.organization, start: data.start, end: data.end, summary: data.summary, highlights: data.highlights })),
+  reviews: reviews.map(({ data }) => ({ author: data.author, context: data.context, quote: data.quote })),
+  videos: videos.map(({ id, data }) => ({ slug: id, title: data.title, youtube: data.youtube, track: data.track, course: data.course, notes: data.notes, duration: data.duration })),
+  zoneInfo: {
+    dock: 'Where every visit starts',
+    home: 'About me, today\'s topic, student voices',
+    theatre: 'Course videos, by track',
+    workshop: 'Projects, one pedestal each',
+    library: 'Written concept notes',
+    trail: 'My career, 2021 to now',
+  },
+};
+// Escape "<" so content can never close the script tag early.
+const json = JSON.stringify(islandData).replace(/</g, '\\u003c');
+const title = `${site.name} — ${site.title}`;
 ---
 
-<BaseLayout>
-  <section class="hero-shell">
-    <HeroScene />
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={`${site.tagline} Explore Professor's Island: course videos, projects and concept notes in a walkable 3D world.`} />
+    <meta name="theme-color" content="#a9dcd5" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body class="island">
+    <div id="stage"></div>
 
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="hero-eyebrow">Java engineer turned educator</p>
-        <h1>
-          <span class="hero-title-line">{site.name}</span>
-          <span class="hero-title-role">{site.title}</span>
-        </h1>
-        <p class="hero-lead">{site.intro}</p>
-        <p class="hero-location">Based in {site.location}</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/learn/">Explore concepts</a>
-          <a class="btn btn-ghost" href="/projects/">Browse projects</a>
-        </div>
-
-        <div class="stats">
-          {site.stats.map((stat) => (
-            <div class="stat">
-              <span class="stat-value">{stat.value}</span>
-              <span class="stat-label">{stat.label}</span>
-            </div>
-          ))}
-        </div>
+    <div id="intro">
+      <div class="frame"></div>
+      <div class="card">
+        <h1>Professor's Island</h1>
+        <p>{site.name} · {site.title}. Walk around to find course videos, projects and notes.</p>
+        <div id="loadwrap"><span class="bar"><i id="loadbar"></i></span><small>Loading the island <span id="loadpct">0%</span></small></div>
+        <button id="go" disabled>Loading…</button>
+        <a class="classic" href={withBase('/classic/')}>Or open the classic site</a>
       </div>
     </div>
 
-    <div class="scene-caption">
-      <strong>Ideas in orbit</strong>
-      Connections back to Earth
-    </div>
-  </section>
+    <header class="hud" id="top">
+      <a class="chip brand" href={withBase('/classic/')}><b>{site.name}</b><span>{site.title}</span></a>
+      <nav class="hud-btns" aria-label="Island">
+        <button id="btnMap" class="chip" aria-keyshortcuts="M">Map</button>
+        <button id="btnHelp" class="chip" aria-keyshortcuts="H">Controls</button>
+        <a class="chip" href={withBase('/classic/')}>Classic site</a>
+      </nav>
+    </header>
 
-  <section class="section section--tint">
-    <div class="container">
-      <SectionHeading
-        eyebrow="Library"
-        title="Ideas, explained with real systems"
-        subtitle="Start with a pattern or a network concept and follow the links. Every article is written to be reused, not just read once."
-      />
-      <div class="section-content">
-        <div class="index-list">
-          {concepts.slice(0, 3).map((entry) => (
-            <ConceptCard
-              title={entry.data.title}
-              description={entry.data.description}
-              href={`/learn/concepts/${entry.id}/`}
-              track={entry.data.track}
-              tags={entry.data.tags}
-              difficulty={entry.data.difficulty}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
+    <div id="tags"></div>
+    <div id="banner" aria-live="polite"></div>
+    <div id="bubble" aria-live="polite"></div>
+    <button id="prompt" hidden><kbd>E</kbd><span id="promptLabel"></span></button>
+    <div id="joy" aria-hidden="true"><span></span></div>
+    <button id="act">Open</button>
 
-  <section class="section">
-    <div class="container">
-      <SectionHeading
-        eyebrow="Selected work"
-        title="Things I've built and taught"
-        subtitle="Production backends, low-level designs, and course material used in the classroom."
-      />
-      <div class="section-content">
-        <div class="index-list">
-          {projects.filter((p) => p.data.featured).slice(0, 3).map((entry) => (
-            <ProjectCard
-              title={entry.data.title}
-              description={entry.data.description}
-              href={`/projects/${entry.id}/`}
-              year={entry.data.year}
-              category={entry.data.category}
-              tags={entry.data.tags}
-            />
-          ))}
-        </div>
-      </div>
+    <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle" hidden>
+      <div class="sheet" id="panelBody"></div>
     </div>
-  </section>
 
-  <section class="section section--tint">
-    <div class="container">
-      <SectionHeading
-        eyebrow="Path"
-        title="From writing backends to teaching them"
-        subtitle="Four years building Java systems, then a move into the classroom — with the same belief that good software is understood before it is written."
-      />
-      <div class="section-content">
-        <p class="section-prose">
-          I began on enterprise fleet and telecom platforms, working on GPS streams, billing engines,
-          and microservices that had to stay up. Teaching let me slow those decisions down and explain
-          them. These pages are the notes from that transition.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-ghost" href="/about/">Read my story</a>
-        </div>
-      </div>
+    <div id="fallback">
+      <h1>{site.name}</h1>
+      <p>This page is a 3D world and needs WebGL and JavaScript. Everything on it is also on the classic site.</p>
+      <p><a href={withBase('/classic/')}>Open the classic site</a> · <a href={withBase('/learn/videos/')}>Videos</a> · <a href={withBase('/projects/')}>Projects</a> · <a href={withBase('/learn/')}>Notes</a> · <a href={withBase('/about/')}>About</a></p>
     </div>
-  </section>
-</BaseLayout>
+    <noscript><style>#intro,#top{display:none}#fallback{display:grid}</style></noscript>
+
+    <script type="application/json" id="island-data" set:html={json}></script>
+    <script>
+      import '../scripts/island/main.js';
+    </script>
+  </body>
+</html>

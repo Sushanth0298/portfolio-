@@ -4,6 +4,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import ConceptCard from '../../components/ConceptCard.astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../data/site';
+import { withBase } from '../../utils/base';
 
 export async function getStaticPaths() {
   return site.tracks.map((track) => ({ params: { track: track.id }, props: { track } }));
@@ -36,14 +37,14 @@ const concepts = (await getCollection('concepts', ({ data }) => !data.draft && d
             <ConceptCard
               title={entry.data.title}
               description={entry.data.description}
-              href={`/learn/concepts/${entry.id}/`}
+              href={withBase(`/learn/concepts/${entry.id}/`)}
               track={entry.data.track}
               tags={entry.data.tags}
               difficulty={entry.data.difficulty}
             />
           ))}
         </div>
-        <p class="article-back"><a class="btn btn-ghost" href="/learn/">All learning tracks</a></p>
+        <p class="article-back"><a class="btn btn-ghost" href={withBase('/learn/')}>All learning tracks</a></p>
       </div>
     </div>
   </section>

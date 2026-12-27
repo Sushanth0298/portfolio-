@@ -1,13 +1,17 @@
 ---
 import { nav, site } from '../data/site';
+import { withBase } from '../utils/base';
 const current = Astro.url.pathname;
 const isActive = (href: string) =>
-  href === '/' ? current === '/' : current.startsWith(href);
+  href === withBase('/')
+    ? current === withBase('/')
+    : current.startsWith(href) &&
+      !nav.some((n) => n.href !== href && n.href.startsWith(href) && current.startsWith(n.href));
 ---
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/">
+    <a class="brand" href={withBase('/')}>
       <span class="brand-mark" aria-hidden="true"></span>
       <span>{site.name}</span>
       <span class="brand-role">{site.title}</span>
