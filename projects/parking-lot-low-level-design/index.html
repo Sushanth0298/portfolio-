@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parking Lot System — Low-Level Design — Projects</title><meta name="description" content="A multi-floor parking garage in Java: vehicle types, ticketing, compatible spots, and hourly fee calculation."><meta name="theme-color" content="#07101e"><meta name="generator" content="Astro v5.18.2"><link rel="icon" href="/portfolio-/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/portfolio-/_astro/about.SHqZRq4s.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <header class="site-header"> <div class="container header-inner"> <a class="brand" href="/portfolio-/"> <span class="brand-mark" aria-hidden="true"></span> <span>Sushanth Suresh</span> <span class="brand-role">Professor</span> </a> <nav aria-label="Primary"> <ul class="nav-links"> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/" aria-current="page"> Projects </a> </li><li> <a href="/portfolio-/learn/"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </nav> <details class="mobile-menu"> <summary>Menu</summary> <ul> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/" aria-current="page"> Projects </a> </li><li> <a href="/portfolio-/learn/"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </details> </div> </header> <main id="main">  <article class="container"> <header class="article-header"> <p class="hero-eyebrow">Capstone</p> <h1>Parking Lot System — Low-Level Design</h1> <p class="hero-lead">A multi-floor parking garage in Java: vehicle types, ticketing, compatible spots, and hourly fee calculation.</p> <div class="article-meta"> <span class="tag">2026</span> <span class="tag">Low Level Design</span><span class="tag">Java</span><span class="tag">OOP</span> </div> </header> <div class="article-layout"> <div class="prose"> <h2 id="the-problem">The problem</h2>
+<p>Design a multi-floor parking system. A motorcycle, a car, and a large vehicle should not compete
+for the same spot. Entry should fail cleanly when nothing fits. The exit fee depends on vehicle type
+and elapsed time, rounded up to the next hour.</p>
+<h2 id="design-decisions">Design decisions</h2>
+<p>The capstone forces students to make choices that a CRUD app never asks of them:</p>
+<ul>
+<li>What is a <code>Spot</code>, and what does it mean for a vehicle to be <em>compatible</em> with it?</li>
+<li>Where does the ticketing policy live — in the vehicle, the floor, or a separate service?</li>
+<li>How do we keep the fee calculation testable while the parking logic changes?</li>
+</ul>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">classDiagram</span></span>
+<span class="line"><span style="color:#E1E4E8">  class ParkingLot {</span></span>
+<span class="line"><span style="color:#E1E4E8">    +List~Floor~ floors</span></span>
+<span class="line"><span style="color:#E1E4E8">    +Ticket entry(Vehicle v)</span></span>
+<span class="line"><span style="color:#E1E4E8">    +double exit(Ticket t)</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  class Floor {</span></span>
+<span class="line"><span style="color:#E1E4E8">    +List~Spot~ spots</span></span>
+<span class="line"><span style="color:#E1E4E8">    +Spot findCompatible(Vehicle v)</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  class Spot {</span></span>
+<span class="line"><span style="color:#E1E4E8">    +VehicleType type</span></span>
+<span class="line"><span style="color:#E1E4E8">    +boolean occupied</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  class Ticket {</span></span>
+<span class="line"><span style="color:#E1E4E8">    +String id</span></span>
+<span class="line"><span style="color:#E1E4E8">    +Instant enteredAt</span></span>
+<span class="line"><span style="color:#E1E4E8">    +Vehicle vehicle</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  ParkingLot "1" o-- "many" Floor</span></span>
+<span class="line"><span style="color:#E1E4E8">  Floor "1" o-- "many" Spot</span></span>
+<span class="line"><span style="color:#E1E4E8">  ParkingLot ..> Ticket : issues</span></span></code></pre>
+<h2 id="teaching-note">Teaching note</h2>
+<p>This project is deliberately small in scope and large in decisions. It gives students a concrete
+way to talk about abstraction, composition, and the open/closed principle without hand-waving.</p> </div> <aside class="article-sidebar">  <h2>Tech</h2> <ul class="related-list"> <li>Java</li><li>LLD</li> </ul>   <h2>Highlights</h2> <ul class="related-list"> <li>Motorcycles, cars, and large vehicles with different spot compatibility and rates.</li><li>Ticket issued at entry; fee rounded up to the next hour at exit.</li><li>Entry rejected when no compatible spot is free.</li> </ul>   </aside> </div> <p class="article-back"><a class="btn btn-ghost" href="/portfolio-/projects/">All projects</a></p> </article>  </main> <footer class="site-footer"> <div class="container footer-inner"> <span>© 2026 Sushanth Suresh — portfolio and learning journal</span> <nav aria-label="Footer"> <ul class="nav-links"> <li><a href="/portfolio-/">Island</a></li><li><a href="/portfolio-/classic/">Overview</a></li><li><a href="/portfolio-/about/">About</a></li><li><a href="/portfolio-/projects/">Projects</a></li><li><a href="/portfolio-/learn/">Learn</a></li><li><a href="/portfolio-/learn/videos/">Videos</a></li> </ul> </nav> </div> </footer> </body></html>

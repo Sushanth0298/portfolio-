@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How Computers Connect — Understanding Networks — Learn</title><meta name="description" content="A first-principles tour of layers, latency, addressing, and routing — the ideas behind every request that leaves your machine."><meta name="theme-color" content="#07101e"><meta name="generator" content="Astro v5.18.2"><link rel="icon" href="/portfolio-/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/portfolio-/_astro/about.SHqZRq4s.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <header class="site-header"> <div class="container header-inner"> <a class="brand" href="/portfolio-/"> <span class="brand-mark" aria-hidden="true"></span> <span>Sushanth Suresh</span> <span class="brand-role">Professor</span> </a> <nav aria-label="Primary"> <ul class="nav-links"> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/"> Projects </a> </li><li> <a href="/portfolio-/learn/" aria-current="page"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </nav> <details class="mobile-menu"> <summary>Menu</summary> <ul> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/"> Projects </a> </li><li> <a href="/portfolio-/learn/" aria-current="page"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </details> </div> </header> <main id="main">  <article class="container"> <header class="article-header"> <p class="hero-eyebrow">System Design</p> <h1>How Computers Connect — Understanding Networks</h1> <p class="hero-lead">A first-principles tour of layers, latency, addressing, and routing — the ideas behind every request that leaves your machine.</p> <div class="article-meta"> <span class="tag">Beginner</span> <span class="tag">Networks</span><span class="tag">OSI</span><span class="tag">TCP/IP</span><span class="tag">Latency</span><span class="tag">System Design</span> </div> </header> <div class="article-layout"> <div class="prose"> <h2 id="the-problem">The problem</h2>
+<p>When an API call hangs, it is tempting to blame the code. But the request has crossed operating
+system buffers, network interfaces, switches, routers, and possibly another continent. Without a
+mental model of that journey, debugging is guesswork.</p>
+<h2 id="layers-the-first-useful-abstraction">Layers: the first useful abstraction</h2>
+<p>The OSI model splits the problem so each layer solves one thing:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Question it answers</th>
+<th>Things you meet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td>What is the app saying?</td>
+<td>HTTP, DNS, SMTP</td>
+</tr>
+<tr>
+<td>Transport</td>
+<td>End-to-end or best effort?</td>
+<td>TCP, UDP</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Where does the packet go?</td>
+<td>IPv4, IPv6, ICMP</td>
+</tr>
+<tr>
+<td>Data link</td>
+<td>How do neighbours talk?</td>
+<td>Ethernet, Wi-Fi, MAC</td>
+</tr>
+<tr>
+<td>Physical</td>
+<td>How do bits travel?</td>
+<td>Cables, radio, fibre</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>end-to-end principle</strong> is the idea that intelligence mostly lives at the edges, while the
+network core stays simple and forwards packets.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">flowchart LR</span></span>
+<span class="line"><span style="color:#E1E4E8">  A[Your app] --> B[TCP socket]</span></span>
+<span class="line"><span style="color:#E1E4E8">  B --> C[IP packet]</span></span>
+<span class="line"><span style="color:#E1E4E8">  C --> D[Ethernet frame]</span></span>
+<span class="line"><span style="color:#E1E4E8">  D --> E[(Network)]</span></span>
+<span class="line"><span style="color:#E1E4E8">  E --> D2[Frame] --> C2[Packet] --> B2[TCP] --> S[Server app]</span></span></code></pre>
+<h2 id="performance-bandwidth-is-not-speed">Performance: bandwidth is not speed</h2>
+<p>Two numbers matter more than “internet speed”:</p>
+<ul>
+<li><strong>Bandwidth</strong> — how much data the path can carry per second.</li>
+<li><strong>Latency</strong> — how long one bit takes to arrive.</li>
+</ul>
+<p>Their product, the <strong>bandwidth-delay product</strong>, tells you how much data can be “in flight” before
+the sender must wait. This is why a high-bandwidth but high-latency link can still feel slow, and
+why protocols like TCP congestion control exist.</p>
+<h2 id="a-concrete-case-chat-service-between-three-cities">A concrete case: chat service between three cities</h2>
+<p>Suppose a chat service runs across Mumbai, Pune, and Chennai. You can model the network as a graph:
+cities are nodes, links carry latency. <strong>BFS</strong> answers “fewest hops”. <strong>Dijkstra’s algorithm</strong>
+answers “lowest total latency”. A UPI-like payment service cares about the second one; a broadcast
+notification might care about the first.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">graph LR</span></span>
+<span class="line"><span style="color:#E1E4E8">  M[Mumbai] -->|12 ms| P[Pune]</span></span>
+<span class="line"><span style="color:#E1E4E8">  M -->|45 ms| C[Chennai]</span></span>
+<span class="line"><span style="color:#E1E4E8">  P -->|20 ms| C</span></span>
+<span class="line"><span style="color:#E1E4E8">  C -->|S1| Service[(Primary)]</span></span>
+<span class="line"><span style="color:#E1E4E8">  P -->|S2| Service</span></span></code></pre>
+<h2 id="what-happens-after-the-packet-arrives">What happens after the packet arrives</h2>
+<p>A request to a modern site usually passes through DNS resolution, a CDN edge, a load balancer, and
+private servers behind NAT before it reaches application code. Each hop adds latency and each hop is
+a place where something can fail — which is why tools such as <code>ping</code>, <code>traceroute</code>, <code>dig</code>, <code>curl</code>,
+and Wireshark are part of a backend engineer’s toolkit.</p>
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>Layers are a thinking tool: name the layer before you debug it.</li>
+<li>Bandwidth and latency are different; the bandwidth-delay product connects them.</li>
+<li>Graph algorithms turn “which path?” into a solvable question.</li>
+<li>Most production incidents are network decisions you have not made explicit yet.</li>
+</ul> </div> <aside class="article-sidebar">  <h2>On this page</h2> <ul> <li><a href="#the-problem">The problem</a></li><li><a href="#layers-the-first-useful-abstraction">Layers: the first useful abstraction</a></li><li><a href="#performance-bandwidth-is-not-speed">Performance: bandwidth is not speed</a></li><li><a href="#a-concrete-case-chat-service-between-three-cities">A concrete case: chat service between three cities</a></li><li><a href="#what-happens-after-the-packet-arrives">What happens after the packet arrives</a></li><li><a href="#key-takeaways">Key takeaways</a></li> </ul>   <p><a href="/portfolio-/learn/system-design/">All learning tracks</a></p> </aside> </div> </article> <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+
+    document.querySelectorAll('pre[data-language="mermaid"]').forEach((pre) => {
+      const diagram = document.createElement('div');
+      diagram.className = 'mermaid';
+      diagram.textContent = pre.textContent;
+      pre.replaceWith(diagram);
+    });
+
+    await mermaid.run({ querySelector: '.mermaid' });
+  </script>  </main> <footer class="site-footer"> <div class="container footer-inner"> <span>© 2026 Sushanth Suresh — portfolio and learning journal</span> <nav aria-label="Footer"> <ul class="nav-links"> <li><a href="/portfolio-/">Island</a></li><li><a href="/portfolio-/classic/">Overview</a></li><li><a href="/portfolio-/about/">About</a></li><li><a href="/portfolio-/projects/">Projects</a></li><li><a href="/portfolio-/learn/">Learn</a></li><li><a href="/portfolio-/learn/videos/">Videos</a></li> </ul> </nav> </div> </footer> </body></html>

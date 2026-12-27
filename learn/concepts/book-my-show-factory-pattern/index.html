@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Book My Show — Factory Design Pattern — Learn</title><meta name="description" content="Why a booking platform needs to create different show items without knowing their concrete classes, and how a factory keeps that decision in one place."><meta name="theme-color" content="#07101e"><meta name="generator" content="Astro v5.18.2"><link rel="icon" href="/portfolio-/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/portfolio-/_astro/about.SHqZRq4s.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <header class="site-header"> <div class="container header-inner"> <a class="brand" href="/portfolio-/"> <span class="brand-mark" aria-hidden="true"></span> <span>Sushanth Suresh</span> <span class="brand-role">Professor</span> </a> <nav aria-label="Primary"> <ul class="nav-links"> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/"> Projects </a> </li><li> <a href="/portfolio-/learn/" aria-current="page"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </nav> <details class="mobile-menu"> <summary>Menu</summary> <ul> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/"> Projects </a> </li><li> <a href="/portfolio-/learn/" aria-current="page"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </details> </div> </header> <main id="main">  <article class="container"> <header class="article-header"> <p class="hero-eyebrow">Design Patterns</p> <h1>Book My Show — Factory Design Pattern</h1> <p class="hero-lead">Why a booking platform needs to create different show items without knowing their concrete classes, and how a factory keeps that decision in one place.</p> <div class="article-meta"> <span class="tag">Beginner</span> <span class="tag">Factory</span><span class="tag">Java</span><span class="tag">OOD</span><span class="tag">Case Study</span> </div> </header> <div class="article-layout"> <div class="prose"> <h2 id="the-problem">The problem</h2>
+<p>Think about a ticket platform like Book My Show. A user can book a <strong>movie</strong>, a <strong>play</strong>, or a
+<strong>live event</strong>. To the customer these are all “things with a show time and a seat”, but behind the
+scenes each one has different fields, pricing rules, and availability logic.</p>
+<p>If the checkout code creates them directly:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#E1E4E8">ShowItem item;</span></span>
+<span class="line"><span style="color:#F97583">if</span><span style="color:#E1E4E8"> (type.</span><span style="color:#B392F0">equals</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"movie"</span><span style="color:#E1E4E8">)) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    item </span><span style="color:#F97583">=</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Movie</span><span style="color:#E1E4E8">(id);</span></span>
+<span class="line"><span style="color:#E1E4E8">} </span><span style="color:#F97583">else</span><span style="color:#F97583"> if</span><span style="color:#E1E4E8"> (type.</span><span style="color:#B392F0">equals</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"play"</span><span style="color:#E1E4E8">)) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    item </span><span style="color:#F97583">=</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Play</span><span style="color:#E1E4E8">(id);</span></span>
+<span class="line"><span style="color:#E1E4E8">} </span><span style="color:#F97583">else</span><span style="color:#F97583"> if</span><span style="color:#E1E4E8"> (type.</span><span style="color:#B392F0">equals</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"event"</span><span style="color:#E1E4E8">)) {</span></span>
+<span class="line"><span style="color:#E1E4E8">    item </span><span style="color:#F97583">=</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Event</span><span style="color:#E1E4E8">(id);</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>every new category forces us to find and edit this block. Worse, the checkout code now knows about
+<code>Movie</code>, <code>Play</code>, and <code>Event</code> — exactly the knowledge we wanted to keep out of it.</p>
+<h2 id="the-idea">The idea</h2>
+<p>A <strong>factory</strong> moves object creation into one dedicated place. The caller asks for a <em>kind</em> and gets
+back something that satisfies a common interface. The caller never sees the concrete class.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">classDiagram</span></span>
+<span class="line"><span style="color:#E1E4E8">  class ShowItem {</span></span>
+<span class="line"><span style="color:#E1E4E8">    &#x3C;&#x3C;interface>></span></span>
+<span class="line"><span style="color:#E1E4E8">    +double basePrice()</span></span>
+<span class="line"><span style="color:#E1E4E8">    +String displayName()</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  class Movie</span></span>
+<span class="line"><span style="color:#E1E4E8">  class Play</span></span>
+<span class="line"><span style="color:#E1E4E8">  class Event</span></span>
+<span class="line"><span style="color:#E1E4E8">  class ShowItemFactory {</span></span>
+<span class="line"><span style="color:#E1E4E8">    +ShowItem create(String type, String id)</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">  ShowItem &#x3C;|.. Movie</span></span>
+<span class="line"><span style="color:#E1E4E8">  ShowItem &#x3C;|.. Play</span></span>
+<span class="line"><span style="color:#E1E4E8">  ShowItem &#x3C;|.. Event</span></span>
+<span class="line"><span style="color:#E1E4E8">  ShowItemFactory ..> ShowItem : creates</span></span></code></pre>
+<h2 id="the-java-version">The Java version</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> interface</span><span style="color:#B392F0"> ShowItem</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    double</span><span style="color:#B392F0"> basePrice</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">    String </span><span style="color:#B392F0">displayName</span><span style="color:#E1E4E8">();</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> final</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Movie</span><span style="color:#F97583"> implements</span><span style="color:#B392F0"> ShowItem</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    private</span><span style="color:#F97583"> final</span><span style="color:#E1E4E8"> String id;</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#B392F0"> Movie</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">id</span><span style="color:#E1E4E8">) { </span><span style="color:#79B8FF">this</span><span style="color:#E1E4E8">.id </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> id; }</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> double</span><span style="color:#B392F0"> basePrice</span><span style="color:#E1E4E8">() { </span><span style="color:#F97583">return</span><span style="color:#79B8FF"> 350.0</span><span style="color:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#E1E4E8"> String </span><span style="color:#B392F0">displayName</span><span style="color:#E1E4E8">() { </span><span style="color:#F97583">return</span><span style="color:#9ECBFF"> "Movie "</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> id; }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> final</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Play</span><span style="color:#F97583"> implements</span><span style="color:#B392F0"> ShowItem</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    private</span><span style="color:#F97583"> final</span><span style="color:#E1E4E8"> String id;</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#B392F0"> Play</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">id</span><span style="color:#E1E4E8">) { </span><span style="color:#79B8FF">this</span><span style="color:#E1E4E8">.id </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> id; }</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> double</span><span style="color:#B392F0"> basePrice</span><span style="color:#E1E4E8">() { </span><span style="color:#F97583">return</span><span style="color:#79B8FF"> 750.0</span><span style="color:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#E1E4E8"> String </span><span style="color:#B392F0">displayName</span><span style="color:#E1E4E8">() { </span><span style="color:#F97583">return</span><span style="color:#9ECBFF"> "Play "</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> id; }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> final</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> Event</span><span style="color:#F97583"> implements</span><span style="color:#B392F0"> ShowItem</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    private</span><span style="color:#F97583"> final</span><span style="color:#E1E4E8"> String id;</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#B392F0"> Event</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">id</span><span style="color:#E1E4E8">) { </span><span style="color:#79B8FF">this</span><span style="color:#E1E4E8">.id </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> id; }</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> double</span><span style="color:#B392F0"> basePrice</span><span style="color:#E1E4E8">() { </span><span style="color:#F97583">return</span><span style="color:#79B8FF"> 1200.0</span><span style="color:#E1E4E8">; }</span></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#E1E4E8"> String </span><span style="color:#B392F0">displayName</span><span style="color:#E1E4E8">() { </span><span style="color:#F97583">return</span><span style="color:#9ECBFF"> "Event "</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> id; }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">public</span><span style="color:#F97583"> final</span><span style="color:#F97583"> class</span><span style="color:#B392F0"> ShowItemFactory</span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">    private</span><span style="color:#B392F0"> ShowItemFactory</span><span style="color:#E1E4E8">() {}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F97583">    public</span><span style="color:#F97583"> static</span><span style="color:#E1E4E8"> ShowItem </span><span style="color:#B392F0">create</span><span style="color:#E1E4E8">(String </span><span style="color:#FFAB70">type</span><span style="color:#E1E4E8">, String </span><span style="color:#FFAB70">id</span><span style="color:#E1E4E8">) {</span></span>
+<span class="line"><span style="color:#F97583">        return</span><span style="color:#F97583"> switch</span><span style="color:#E1E4E8"> (type.</span><span style="color:#B392F0">toLowerCase</span><span style="color:#E1E4E8">()) {</span></span>
+<span class="line"><span style="color:#F97583">            case</span><span style="color:#9ECBFF"> "movie"</span><span style="color:#F97583"> -></span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Movie</span><span style="color:#E1E4E8">(id);</span></span>
+<span class="line"><span style="color:#F97583">            case</span><span style="color:#9ECBFF"> "play"</span><span style="color:#F97583">  -></span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Play</span><span style="color:#E1E4E8">(id);</span></span>
+<span class="line"><span style="color:#F97583">            case</span><span style="color:#9ECBFF"> "event"</span><span style="color:#F97583"> -></span><span style="color:#F97583"> new</span><span style="color:#B392F0"> Event</span><span style="color:#E1E4E8">(id);</span></span>
+<span class="line"><span style="color:#F97583">            default</span><span style="color:#F97583"> -></span><span style="color:#F97583"> throw</span><span style="color:#F97583"> new</span><span style="color:#B392F0"> IllegalArgumentException</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"Unknown show type: "</span><span style="color:#F97583"> +</span><span style="color:#E1E4E8"> type);</span></span>
+<span class="line"><span style="color:#E1E4E8">        };</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>Checkout now looks like this:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="java"><code><span class="line"><span style="color:#E1E4E8">ShowItem item </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> ShowItemFactory.</span><span style="color:#B392F0">create</span><span style="color:#E1E4E8">(request.</span><span style="color:#B392F0">type</span><span style="color:#E1E4E8">(), request.</span><span style="color:#B392F0">id</span><span style="color:#E1E4E8">());</span></span>
+<span class="line"><span style="color:#F97583">double</span><span style="color:#E1E4E8"> total </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> item.</span><span style="color:#B392F0">basePrice</span><span style="color:#E1E4E8">() </span><span style="color:#F97583">*</span><span style="color:#E1E4E8"> request.</span><span style="color:#B392F0">seats</span><span style="color:#E1E4E8">();</span></span></code></pre>
+<blockquote>
+<p><strong>Terminology note:</strong> what you see above is often called a <em>Simple Factory</em>. The formal
+<strong>Factory Method</strong> pattern pushes creation into a subclass or factory interface. Both solve the
+same problem at different scales — start simple, then promote to Factory Method when the family
+of objects grows.</p>
+</blockquote>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul>
+<li>You have a family of related types behind one interface.</li>
+<li>The caller should not depend on concrete classes.</li>
+<li>Creation has a rule — type strings, config, tenant, environment — that you want in one place.</li>
+</ul>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<p>If there is only one implementation, a factory is ceremony. Add one when the second type arrives.</p>
+<h2 id="key-takeaways">Key takeaways</h2>
+<ul>
+<li>A factory centralises <em>which</em> object to create, not <em>how</em> to use it.</li>
+<li>It keeps conditional creation out of business logic.</li>
+<li>It makes adding a new show type a local change.</li>
+<li>Simple Factory is often enough; Factory Method is the scalable version.</li>
+</ul> </div> <aside class="article-sidebar">  <h2>On this page</h2> <ul> <li><a href="#the-problem">The problem</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-java-version">The Java version</a></li><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#when-not-to-use-it">When not to use it</a></li><li><a href="#key-takeaways">Key takeaways</a></li> </ul>   <h2>Related</h2> <ul class="related-list"> <li><a href="/portfolio-/learn/concepts/parking-lot-low-level-design/">Parking Lot LLD — Choosing the Right Abstractions</a></li> </ul>  <p><a href="/portfolio-/learn/design-patterns/">All learning tracks</a></p> </aside> </div> </article> <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+
+    document.querySelectorAll('pre[data-language="mermaid"]').forEach((pre) => {
+      const diagram = document.createElement('div');
+      diagram.className = 'mermaid';
+      diagram.textContent = pre.textContent;
+      pre.replaceWith(diagram);
+    });
+
+    await mermaid.run({ querySelector: '.mermaid' });
+  </script>  </main> <footer class="site-footer"> <div class="container footer-inner"> <span>© 2026 Sushanth Suresh — portfolio and learning journal</span> <nav aria-label="Footer"> <ul class="nav-links"> <li><a href="/portfolio-/">Island</a></li><li><a href="/portfolio-/classic/">Overview</a></li><li><a href="/portfolio-/about/">About</a></li><li><a href="/portfolio-/projects/">Projects</a></li><li><a href="/portfolio-/learn/">Learn</a></li><li><a href="/portfolio-/learn/videos/">Videos</a></li> </ul> </nav> </div> </footer> </body></html>

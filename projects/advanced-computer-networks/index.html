@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Advanced Computer Networks — B.Tech Sem VI — Projects</title><meta name="description" content="A theory + lab course that takes students from the OSI model to routing, subnetting, DNS, CDNs, and system design case studies."><meta name="theme-color" content="#07101e"><meta name="generator" content="Astro v5.18.2"><link rel="icon" href="/portfolio-/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/portfolio-/_astro/about.SHqZRq4s.css"></head> <body> <a class="skip-link" href="#main">Skip to content</a> <header class="site-header"> <div class="container header-inner"> <a class="brand" href="/portfolio-/"> <span class="brand-mark" aria-hidden="true"></span> <span>Sushanth Suresh</span> <span class="brand-role">Professor</span> </a> <nav aria-label="Primary"> <ul class="nav-links"> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/" aria-current="page"> Projects </a> </li><li> <a href="/portfolio-/learn/"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </nav> <details class="mobile-menu"> <summary>Menu</summary> <ul> <li> <a href="/portfolio-/"> Island </a> </li><li> <a href="/portfolio-/classic/"> Overview </a> </li><li> <a href="/portfolio-/about/"> About </a> </li><li> <a href="/portfolio-/projects/" aria-current="page"> Projects </a> </li><li> <a href="/portfolio-/learn/"> Learn </a> </li><li> <a href="/portfolio-/learn/videos/"> Videos </a> </li> </ul> </details> </div> </header> <main id="main">  <article class="container"> <header class="article-header"> <p class="hero-eyebrow">Course &amp; Lab</p> <h1>Advanced Computer Networks — B.Tech Sem VI</h1> <p class="hero-lead">A theory + lab course that takes students from the OSI model to routing, subnetting, DNS, CDNs, and system design case studies.</p> <div class="article-meta"> <span class="tag">2026</span> <span class="tag">Computer Networks</span><span class="tag">System Design</span><span class="tag">TCP/IP</span><span class="tag">Routing</span> </div> </header> <div class="article-layout"> <div class="prose"> <h2 id="why-this-course-exists">Why this course exists</h2>
+<p>Networking is usually taught as a list of layers and acronyms. This course starts from a question
+students already feel: <strong>why did that request take so long, and where did it go?</strong></p>
+<p>Every unit pairs a networking idea with a system design decision, so the abstraction has somewhere
+to land.</p>
+<h2 id="the-five-units">The five units</h2>
+<table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Focus</th>
+<th>Weightage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Network fundamentals, OSI layers, performance, graph algorithms</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Socket programming, TCP vs UDP, HTTP/1.1 → HTTP/3</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>IPv4, subnetting, VLSM, CIDR, IPv6</td>
+<td>15%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Forwarding, distance-vector, link-state, BGP</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>NAT, DHCP, DNS, load balancing, CDNs, troubleshooting</td>
+<td>20%</td>
+</tr>
+</tbody>
+</table>
+<h2 id="case-studies-students-work-through">Case studies students work through</h2>
+<h3 id="a-latency-budget-for-a-chat-or-upi-like-service">A latency budget for a chat or UPI-like service</h3>
+<p>Given paths across Mumbai, Pune, and Chennai, students estimate latency using bandwidth and the
+bandwidth-delay product, then model the network as a graph. <strong>BFS</strong> finds the fewest hops;
+<strong>Dijkstra’s algorithm</strong> finds the lowest-latency path. The point is to see that “shortest” depends
+on what you are optimising for.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="mermaid"><code><span class="line"><span style="color:#E1E4E8">graph LR</span></span>
+<span class="line"><span style="color:#E1E4E8">  M[Mumbai] -->|12 ms| P[Pune]</span></span>
+<span class="line"><span style="color:#E1E4E8">  M -->|40 ms| C[Chennai]</span></span>
+<span class="line"><span style="color:#E1E4E8">  P -->|18 ms| C</span></span>
+<span class="line"><span style="color:#E1E4E8">  C -->|9 ms| S[(Service)]</span></span>
+<span class="line"><span style="color:#E1E4E8">  P -->|15 ms| S</span></span></code></pre>
+<h3 id="a-highly-available-payment-service">A highly available payment service</h3>
+<p>Two data centres, redundant links, and multi-homing to two ISPs. Students compare distance-vector
+and link-state behaviour, then justify route failover choices using OSPF and BGP concepts.</p>
+<h3 id="the-journey-of-a-request">The journey of a request</h3>
+<p>A streaming or e-commerce request is traced end to end: DNS resolution and caching, CDN edge,
+load balancer, private servers behind NAT, and HTTPS. The unit closes with a “site not loading”
+drill using <code>ping</code>, <code>traceroute</code>, <code>dig</code>, <code>curl</code>, <code>netstat</code>, and Wireshark.</p>
+<h2 id="lab-experiments">Lab experiments</h2>
+<p>Students pick any five from a list that includes a TCP echo client/server, a multi-client chat
+server with threads, BFS and Dijkstra on a network graph, a subnetting/VLSM plan, routing
+simulation in GNS3 or Packet Tracer, NAT and DHCP configuration, DNS/HTTP analysis with <code>dig</code> and
+<code>curl</code>, and packet capture with Wireshark.</p>
+<h2 id="what-students-should-be-able-to-do">What students should be able to do</h2>
+<ul>
+<li>Explain layering, performance metrics, and the end-to-end principle.</li>
+<li>Build a client-server application with sockets and choose TCP or UDP deliberately.</li>
+<li>Design an IPv4/IPv6 addressing plan using subnetting, VLSM, and CIDR.</li>
+<li>Analyse RIP, OSPF, and BGP, and design resilient paths.</li>
+<li>Troubleshoot a real connectivity problem with the right tool.</li>
+</ul> </div> <aside class="article-sidebar">  <h2>Tech</h2> <ul class="related-list"> <li>Java</li><li>Python</li><li>Socket programming</li><li>Wireshark</li><li>GNS3 / Packet Tracer</li> </ul>   <h2>Highlights</h2> <ul class="related-list"> <li>45 contact hours across five units, with 8 hands-on lab experiments.</li><li>Case studies include a Mumbai–Pune–Chennai latency budget and a payment service with two-ISP failover.</li><li>Capstone: trace a request through DNS, CDN, load balancer, NAT, and HTTPS.</li> </ul>   </aside> </div> <p class="article-back"><a class="btn btn-ghost" href="/portfolio-/projects/">All projects</a></p> </article>  </main> <footer class="site-footer"> <div class="container footer-inner"> <span>© 2026 Sushanth Suresh — portfolio and learning journal</span> <nav aria-label="Footer"> <ul class="nav-links"> <li><a href="/portfolio-/">Island</a></li><li><a href="/portfolio-/classic/">Overview</a></li><li><a href="/portfolio-/about/">About</a></li><li><a href="/portfolio-/projects/">Projects</a></li><li><a href="/portfolio-/learn/">Learn</a></li><li><a href="/portfolio-/learn/videos/">Videos</a></li> </ul> </nav> </div> </footer> </body></html>
